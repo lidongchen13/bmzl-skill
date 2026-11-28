@@ -243,9 +243,16 @@ def audit(doc, spec, body_only=False):
         warnings.append("字数 %d 低于下限 1000%s"
                         % (gate, "（仅正文口径）" if body_only else ""))
 
+    date = str(spec.get("meta", {}).get("date", "")).strip()
+    if date and not re.match(r"^\d{4}年\d{1,2}月$", date):
+        problems.append("原文信息「时间」应写「20xx年xx月」，不写卷期：当前为「%s」" % date)
+
     rec_body = spec.get("recommend", "").replace("【推荐理由】", "")
     if len(rec_body) > 120:
         problems.append("推荐理由 %d 字符，超过 120" % len(rec_body))
+    if "本文采用" not in rec_body or not re.search(r"为.{2,40}提供了理论依据", rec_body):
+        warnings.append("推荐理由缺少第二句学术收口：应为「本文采用…，分析…，"
+                        "为…提供了理论依据和经验证据。」")
 
     if "（" in text or "）" in text:
         problems.append("存在全角括号，需改为英文半角")
